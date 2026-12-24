@@ -6,11 +6,11 @@ import {
   listTasks,
   updateTask,
 } from "../services/taskService";
-import { sendSuccess } from "../utils/apiResponse";
+import { sendError, sendSuccess } from "../utils/apiResponse";
 
 export const listTasksController = async (req: Request, res: Response) => {
   const tasks = await listTasks(
-    req.auth!.organizationId,
+    req.auth!,
     req.query.projectId as string | undefined,
   );
   return sendSuccess(res, tasks);
@@ -26,6 +26,12 @@ export const createTaskController = async (
 
 export const getTaskController = async (req: Request, res: Response) => {
   const task = await getTaskById(req.auth!.organizationId, req.params.id);
+  if (
+    req.auth!.role === "member" &&
+    (!task.assignedTo || String(task.assignedTo) !== req.auth!.userId)
+  ) {
+    return sendError(res, "You do not have permission to view this task", 403);
+  }
   return sendSuccess(res, task);
 };
 

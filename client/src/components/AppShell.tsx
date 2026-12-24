@@ -125,24 +125,28 @@ export const AppShell = () => {
                     </NavLink>
                   </li>
                 ) : null}
-                <li>
-                  <NavLink
-                    className={navClassName}
-                    onClick={closeMenu}
-                    to="/settings/organization"
-                  >
-                    Organization
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    className={navClassName}
-                    onClick={closeMenu}
-                    to="/settings/features"
-                  >
-                    Feature Flags
-                  </NavLink>
-                </li>
+                {user?.role !== "member" ? (
+                  <>
+                    <li>
+                      <NavLink
+                        className={navClassName}
+                        onClick={closeMenu}
+                        to="/settings/organization"
+                      >
+                        Organization
+                      </NavLink>
+                    </li>
+                    <li>
+                      <NavLink
+                        className={navClassName}
+                        onClick={closeMenu}
+                        to="/settings/features"
+                      >
+                        Feature Flags
+                      </NavLink>
+                    </li>
+                  </>
+                ) : null}
               </ul>
               {/* Below `sm`, user identity and logout live in a panel footer
                   instead of the header row. */}

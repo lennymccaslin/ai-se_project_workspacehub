@@ -42,8 +42,16 @@ const ensureAssigneeInOrganization = async (
   }
 };
 
-export const listTasks = async (organizationId: string, projectId?: string) => {
-  const query = projectId ? { organizationId, projectId } : { organizationId };
+export const listTasks = async (actor: AuthPayload, projectId?: string) => {
+  const query: Record<string, unknown> = {
+    organizationId: actor.organizationId,
+  };
+  if (projectId) {
+    query.projectId = projectId;
+  }
+  if (actor.role === "member") {
+    query.assignedTo = actor.userId;
+  }
   return Task.find(query).sort({ createdAt: -1 });
 };
 
@@ -51,6 +59,10 @@ export const createTask = async (
   actor: AuthPayload,
   payload: Record<string, unknown>,
 ) => {
+  if (!isPrivilegedRole(actor.role)) {
+    throw new AppError("Only owners and admins can create tasks", 403);
+  }
+
   const title = requireStringLength(payload.title, "Title", 2);
   const projectId = requireString(payload.projectId, "Project ID");
   const description = optionalString(payload.description) ?? "";

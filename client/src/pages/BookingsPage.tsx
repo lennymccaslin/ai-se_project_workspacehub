@@ -5,7 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 import { bookingService } from "../services/bookingService";
 import type { Booking } from "../types/models";
 import { formatDateTimeInput } from "../utils/date";
-import { canDeleteResources, canEditBooking } from "../utils/permissions";
+import { canEditBooking } from "../utils/permissions";
 import {
   validateBookingFormState,
   type BookingField,
@@ -417,7 +417,7 @@ export const BookingsPage = () => {
                       >
                         Save
                       </button>
-                      {canDeleteResources(user) ? (
+                      {canEdit ? (
                         <button
                           className="rounded-[10px] px-5 py-2.5 text-sm font-normal text-danger transition hover:bg-rose-50 active:opacity-70"
                           onClick={() => void handleDelete(booking._id)}

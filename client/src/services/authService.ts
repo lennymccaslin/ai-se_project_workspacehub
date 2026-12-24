@@ -13,10 +13,18 @@ export interface RegisterPayload extends LoginPayload {
   organizationSlug: string;
 }
 
+export interface JoinPayload extends LoginPayload {
+  firstName: string;
+  lastName: string;
+  organizationSlug: string;
+}
+
 export const authService = {
   login: (payload: LoginPayload) =>
     unwrapResponse<AuthSession>(api.post("/auth/login", payload)),
   register: (payload: RegisterPayload) =>
     unwrapResponse<AuthSession>(api.post("/auth/register", payload)),
+  join: (payload: JoinPayload) =>
+    unwrapResponse<AuthSession>(api.post("/auth/join", payload)),
   me: () => unwrapResponse<MePayload>(api.get("/auth/me")),
 };

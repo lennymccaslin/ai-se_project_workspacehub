@@ -25,7 +25,7 @@ const statusBadgeStyles: Record<Task["status"], string> = {
 };
 
 export const DashboardPage = () => {
-  const { organization, isFeatureEnabled } = useAuth();
+  const { organization, isFeatureEnabled, user } = useAuth();
   const [data, setData] = useState<DashboardData>({
     projects: [],
     tasks: [],
@@ -97,12 +97,14 @@ export const DashboardPage = () => {
         title={`Welcome to ${organization?.name ?? "WorkspaceHub"}`}
       />
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <article className="rounded-[20px] bg-white p-4 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">Members</p>
-          <p className="mt-1 text-2xl font-extrabold text-ink">
-            {data.users.length}
-          </p>
-        </article>
+        {user?.role !== "member" ? (
+          <article className="rounded-[20px] bg-white p-4 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Members</p>
+            <p className="mt-1 text-2xl font-extrabold text-ink">
+              {data.users.length}
+            </p>
+          </article>
+        ) : null}
         <article className="rounded-[20px] bg-white p-4 shadow-sm">
           <p className="text-sm font-medium text-slate-500">Projects</p>
           <p className="mt-1 text-2xl font-extrabold text-ink">
@@ -171,35 +173,37 @@ export const DashboardPage = () => {
           </div>
         </div>
         <div className="space-y-6">
-          <div className="rounded-[20px] bg-white p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-ink">Members</h2>
-            {memberPreview.length ? (
-              <ul className="mt-4 space-y-3">
-                {memberPreview.map((member) => (
-                  <li
-                    className="flex items-center justify-between gap-4 rounded-[12px] border border-slate-200 p-[18px]"
-                    key={member._id}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-ink">
-                        {member.firstName} {member.lastName}
-                      </p>
-                      <p className="truncate text-[13px] text-slate-500">
-                        {member.email}
-                      </p>
-                    </div>
-                    <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                      {member.role}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-sm text-slate-500">
-                No team members yet.
-              </p>
-            )}
-          </div>
+          {user?.role !== "member" ? (
+            <div className="rounded-[20px] bg-white p-8 shadow-sm">
+              <h2 className="text-xl font-bold text-ink">Members</h2>
+              {memberPreview.length ? (
+                <ul className="mt-4 space-y-3">
+                  {memberPreview.map((member) => (
+                    <li
+                      className="flex items-center justify-between gap-4 rounded-[12px] border border-slate-200 p-[18px]"
+                      key={member._id}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-ink">
+                          {member.firstName} {member.lastName}
+                        </p>
+                        <p className="truncate text-[13px] text-slate-500">
+                          {member.email}
+                        </p>
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                        {member.role}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  No team members yet.
+                </p>
+              )}
+            </div>
+          ) : null}
           <div className="rounded-[20px] bg-white p-8 shadow-sm">
             <h2 className="text-xl font-bold text-ink">Feature flags</h2>
             <ul className="mt-4 space-y-3">

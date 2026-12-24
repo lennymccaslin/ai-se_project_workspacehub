@@ -13,16 +13,7 @@ import {
   canEditTask,
   isPrivilegedRole,
 } from "../utils/permissions";
-
-interface TaskFormState {
-  projectId: string;
-  title: string;
-  description: string;
-  status: Task["status"];
-  priority: Task["priority"];
-  assignedTo: string;
-  dueDate: string;
-}
+import { buildTaskUpdatePayload, type TaskFormState } from "../utils/taskForm";
 
 const buildTaskFormState = (task: Task): TaskFormState => ({
   projectId: task.projectId,
@@ -152,11 +143,10 @@ export const TasksPage = () => {
     const formState = taskEdits[taskId];
 
     try {
-      const updatedTask = await taskService.update(taskId, {
-        ...formState,
-        assignedTo: formState.assignedTo || null,
-        dueDate: formState.dueDate || null,
-      });
+      const updatedTask = await taskService.update(
+        taskId,
+        buildTaskUpdatePayload(formState, user?.role),
+      );
 
       setTasks((current) =>
         current.map((task) => (task._id === taskId ? updatedTask : task)),
@@ -208,10 +198,11 @@ export const TasksPage = () => {
         title="Tasks"
       />
       <section className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-        <form
-          className="rounded-3xl bg-white p-6 shadow-sm"
-          onSubmit={(event) => void handleCreate(event)}
-        >
+        {isPrivilegedRole(user?.role) ? (
+          <form
+            className="rounded-3xl bg-white p-6 shadow-sm"
+            onSubmit={(event) => void handleCreate(event)}
+          >
           <h2 className="text-xl font-semibold text-ink">Create task</h2>
           <div className="mt-4 space-y-4">
             <select
@@ -334,7 +325,15 @@ export const TasksPage = () => {
               Create task
             </button>
           </div>
-        </form>
+          </form>
+        ) : (
+          <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-semibold text-ink">Assigned work</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              You can update only the tasks assigned to you.
+            </p>
+          </section>
+        )}
         {tasks.length ? (
           <ul className="space-y-4">
             {tasks.map((task) => {

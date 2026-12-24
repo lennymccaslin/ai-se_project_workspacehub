@@ -5,8 +5,13 @@ import { assertFound } from "../utils/scopedQuery";
 import { parseRole, requireString } from "../utils/validators";
 import { canChangeUserRole, canManageUsers } from "./permissionService";
 
-export const listUsers = async (organizationId: string) => {
-  return User.find({ organizationId })
+export const listUsers = async (actor: AuthPayload) => {
+  const query =
+    actor.role === "member"
+      ? { _id: actor.userId, organizationId: actor.organizationId }
+      : { organizationId: actor.organizationId };
+
+  return User.find(query)
     .select("-passwordHash")
     .sort({ createdAt: 1 });
 };

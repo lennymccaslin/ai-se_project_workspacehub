@@ -1,5 +1,10 @@
 import type { Request, Response } from "express";
-import { login, getCurrentAuthUser, register } from "../services/authService";
+import {
+  getCurrentAuthUser,
+  join,
+  login,
+  register,
+} from "../services/authService";
 import { sendSuccess } from "../utils/apiResponse";
 
 export const registerController = async (
@@ -7,6 +12,14 @@ export const registerController = async (
   res: Response,
 ) => {
   const result = await register(req.body);
+  return sendSuccess(res, result, 201);
+};
+
+export const joinController = async (
+  req: Request<Record<string, string>, unknown, Record<string, unknown>>,
+  res: Response,
+) => {
+  const result = await join(req.body);
   return sendSuccess(res, result, 201);
 };
 

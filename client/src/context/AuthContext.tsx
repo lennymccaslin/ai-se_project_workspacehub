@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import {
   authService,
+  type JoinPayload,
   type LoginPayload,
   type RegisterPayload,
 } from "../services/authService";
@@ -86,6 +87,11 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     applySession(session.token, session.user, session.organization);
   };
 
+  const join = async (payload: JoinPayload) => {
+    const session = await authService.join(payload);
+    applySession(session.token, session.user, session.organization);
+  };
+
   const value = useMemo<AuthContextValue>(
     () => ({
       token,
@@ -95,6 +101,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       isAuthenticated: Boolean(token && user),
       login,
       register,
+      join,
       logout,
       refreshSession,
       setOrganizationState: setOrganization,

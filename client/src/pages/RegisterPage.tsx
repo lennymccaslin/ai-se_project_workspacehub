@@ -2,9 +2,12 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
+type RegistrationMode = "create" | "join";
+
 export const RegisterPage = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, register } = useAuth();
+  const { isAuthenticated, register, join } = useAuth();
+  const [mode, setMode] = useState<RegistrationMode>("create");
   const [formState, setFormState] = useState({
     firstName: "",
     lastName: "",
@@ -20,7 +23,7 @@ export const RegisterPage = () => {
     return <Navigate to="/" replace />;
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
@@ -39,14 +42,75 @@ export const RegisterPage = () => {
     }
   };
 
+  const handleJoin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      await join({
+        firstName: formState.firstName,
+        lastName: formState.lastName,
+        email: formState.email,
+        password: formState.password,
+        organizationSlug: formState.organizationSlug,
+      });
+      void navigate("/");
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Unable to join organization",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_right,#fde68a,transparent_35%),linear-gradient(135deg,#f8fafc,#e2e8f0)] px-4 py-10">
       <div className="w-full max-w-2xl rounded-[2rem] bg-white p-8 shadow-xl">
-        <p className="text-sm uppercase text-accent">Create Workspace</p>
+        <p className="text-sm uppercase text-accent">
+          {mode === "create" ? "Create Workspace" : "Join Workspace"}
+        </p>
         <h1 className="mt-3 text-3xl font-semibold text-ink">Register</h1>
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <button
+            className={`rounded-[12px] px-4 py-3 font-medium transition ${
+              mode === "create"
+                ? "bg-ink text-white"
+                : "border border-slate-200 bg-white text-ink"
+            }`}
+            onClick={() => {
+              setMode("create");
+              setError(null);
+            }}
+            type="button"
+          >
+            Create organization
+          </button>
+          <button
+            className={`rounded-[12px] px-4 py-3 font-medium transition ${
+              mode === "join"
+                ? "bg-ink text-white"
+                : "border border-slate-200 bg-white text-ink"
+            }`}
+            onClick={() => {
+              setMode("join");
+              setError(null);
+            }}
+            type="button"
+          >
+            Join organization
+          </button>
+        </div>
+
         <form
           className="mt-8 grid gap-4 md:grid-cols-2"
-          onSubmit={(event) => void handleSubmit(event)}
+          onSubmit={(event) =>
+            void (mode === "create" ? handleCreate(event) : handleJoin(event))
+          }
         >
           <input
             className="rounded-2xl border border-slate-200 transition hover:border-slate-300 px-4 py-3 placeholder:text-[#94A3B880]"
@@ -94,18 +158,20 @@ export const RegisterPage = () => {
             type="password"
             value={formState.password}
           />
-          <input
-            className="rounded-2xl border border-slate-200 transition hover:border-slate-300 px-4 py-3 placeholder:text-[#94A3B880]"
-            onChange={(event) =>
-              setFormState((current) => ({
-                ...current,
-                organizationName: event.target.value,
-              }))
-            }
-            placeholder="Organization name"
-            value={formState.organizationName}
-          />
-          <div className="space-y-2">
+          {mode === "create" ? (
+            <input
+              className="rounded-2xl border border-slate-200 transition hover:border-slate-300 px-4 py-3 placeholder:text-[#94A3B880]"
+              onChange={(event) =>
+                setFormState((current) => ({
+                  ...current,
+                  organizationName: event.target.value,
+                }))
+              }
+              placeholder="Organization name"
+              value={formState.organizationName}
+            />
+          ) : null}
+          <div className={mode === "create" ? "space-y-2" : "space-y-2 md:col-span-2"}>
             <input
               className="w-full rounded-2xl border border-slate-200 transition hover:border-slate-300 px-4 py-3 placeholder:text-[#94A3B880]"
               onChange={(event) =>
@@ -114,11 +180,17 @@ export const RegisterPage = () => {
                   organizationSlug: event.target.value.toLowerCase(),
                 }))
               }
-              placeholder="url-org-identifier ex: (tripleten)"
+              placeholder={
+                mode === "create"
+                  ? "url-org-identifier ex: tripleten"
+                  : "Organization code or slug"
+              }
               value={formState.organizationSlug}
             />
             <p className="text-xs text-slate-500">
-              url-org-identifier ex: (tripleten)
+              {mode === "create"
+                ? "A unique URL identifier for your organization"
+                : "Enter the existing organization's code or slug"}
             </p>
           </div>
           {error ? (
@@ -129,7 +201,13 @@ export const RegisterPage = () => {
             disabled={submitting}
             type="submit"
           >
-            {submitting ? "Creating workspace..." : "Create workspace"}
+            {submitting
+              ? mode === "create"
+                ? "Creating workspace..."
+                : "Joining organization..."
+              : mode === "create"
+                ? "Create organization"
+                : "Join organization"}
           </button>
         </form>
         <p className="mt-6 text-sm text-slate-600">

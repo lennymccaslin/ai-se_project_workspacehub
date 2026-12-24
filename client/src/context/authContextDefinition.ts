@@ -1,5 +1,9 @@
 import { createContext } from "react";
-import type { LoginPayload, RegisterPayload } from "../services/authService";
+import type {
+  JoinPayload,
+  LoginPayload,
+  RegisterPayload,
+} from "../services/authService";
 import type {
   FeatureFlags,
   Organization,
@@ -15,6 +19,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
+  join: (payload: JoinPayload) => Promise<void>;
   logout: () => void;
   refreshSession: () => Promise<void>;
   setOrganizationState: (organization: Organization) => void;

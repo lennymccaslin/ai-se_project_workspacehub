@@ -7,7 +7,7 @@ import {
   parseDate,
   requireStringLength,
 } from "../utils/validators";
-import { canDeleteResource, canManageBooking } from "./permissionService";
+import { canManageBooking } from "./permissionService";
 
 const validateBookingWindow = (startsAt: Date, endsAt: Date) => {
   if (startsAt >= endsAt) {
@@ -79,7 +79,7 @@ export const updateBooking = async (
   }
 
   if (payload.title !== undefined) {
-    requireStringLength(payload.title, "Title", 2);
+    booking.title = requireStringLength(payload.title, "Title", 2);
   }
 
   if (payload.description !== undefined) {
@@ -113,7 +113,7 @@ export const updateBooking = async (
 export const deleteBooking = async (actor: AuthPayload, id: string) => {
   const booking = await getBookingById(actor.organizationId, id);
 
-  if (!canDeleteResource(actor)) {
+  if (!canManageBooking(actor, String(booking.createdBy))) {
     throw new AppError(
       "You do not have permission to delete this booking",
       403,

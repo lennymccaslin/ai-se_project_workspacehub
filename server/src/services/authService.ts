@@ -89,6 +89,46 @@ export const register = async (payload: Record<string, unknown>) => {
   };
 };
 
+export const join = async (payload: Record<string, unknown>) => {
+  const firstName = requireString(payload.firstName, "First name");
+  const lastName = requireString(payload.lastName, "Last name");
+  const email = requireEmail(payload.email);
+  const password = requirePassword(payload.password);
+  const organizationSlug = requireSlug(payload.organizationSlug);
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new AppError("A user with this email already exists", 409);
+  }
+
+  const organization = await Organization.findOne({ slug: organizationSlug });
+  if (!organization) {
+    throw new AppError("Organization code or slug was not found", 404);
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await User.create({
+    firstName,
+    lastName,
+    email,
+    passwordHash,
+    organizationId: organization._id,
+    role: "member",
+  });
+
+  const token = signToken({
+    userId: String(user._id),
+    organizationId: String(organization._id),
+    role: "member",
+  });
+
+  return {
+    token,
+    user: sanitizeUser(user.toObject()),
+    organization,
+  };
+};
+
 export const login = async (payload: Record<string, unknown>) => {
   const email = requireEmail(payload.email);
   const password = requirePassword(payload.password);
